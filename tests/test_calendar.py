@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from shiptime.calendar import add_business_days, business_days_between, is_business_day
+from shiptime.calendar import add_business_days, business_days_between, is_business_day, next_business_day
 
 FRI = date(2026, 11, 27)
 SAT = date(2026, 11, 28)
@@ -43,3 +43,15 @@ def test_negative_days_are_rejected():
 def test_business_days_between_counts_weekdays_only():
     assert business_days_between(FRI, date(2026, 12, 4)) == 5
     assert business_days_between(date(2026, 12, 4), FRI) == -5
+
+
+def test_next_business_day_keeps_a_business_day():
+    assert next_business_day(FRI) == FRI
+
+
+def test_next_business_day_moves_a_saturday_to_monday():
+    assert next_business_day(SAT) == MON
+
+
+def test_next_business_day_skips_a_monday_holiday():
+    assert next_business_day(SAT, holidays=[MON]) == date(2026, 12, 1)
