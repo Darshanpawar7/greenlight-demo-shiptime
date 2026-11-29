@@ -25,6 +25,14 @@ def add_business_days(start: date, days: int, holidays: Iterable[date] = ()) -> 
     return current
 
 
+def next_business_day(day: date, holidays: Iterable[date] = ()) -> date:
+    """The first business day on or after `day`."""
+    hols = set(holidays)
+    while day.weekday() > 5 or day in hols:
+        day += timedelta(days=1)
+    return day
+
+
 def business_days_between(start: date, end: date, holidays: Iterable[date] = ()) -> int:
     """How many business days fall after `start`, up to and including `end`."""
     if end < start:

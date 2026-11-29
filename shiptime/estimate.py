@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from typing import Iterable
 from zoneinfo import ZoneInfo
 
-from .calendar import add_business_days, is_business_day
+from .calendar import add_business_days, is_business_day, next_business_day
 
 
 @dataclass(frozen=True)
@@ -24,9 +24,9 @@ def ship_date(order_time: datetime, warehouse: Warehouse) -> date:
         raise ValueError("order_time must be timezone-aware")
     local = order_time.astimezone(ZoneInfo(warehouse.timezone))
     day = local.date()
-    if local.hour >= warehouse.cutoff_hour or not is_business_day(day, warehouse.holidays):
-        return add_business_days(day, 1, warehouse.holidays)
-    return day
+    if local.hour >= warehouse.cutoff_hour:
+        day += timedelta(days=1)
+    return next_business_day(day, warehouse.holidays)
 
 
 def estimate_delivery(order_time: datetime, warehouse: Warehouse, transit_days: int,
